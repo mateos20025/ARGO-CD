@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mateos20025/ARGO-CD.git
+    targetRevision: main
+    path: k8s                      # carpeta donde están los manifiestos
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  # El HPA cambia spec.replicas; sin esto Argo CD lo regresaría siempre a 2
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    automated:                     # Automated Sync
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
