@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+  labels:
+    app: web-app
+spec:
+  replicas: 2                      # réplicas iniciales (el HPA luego las controla entre 2 y 5)
+  selector:
+    matchLabels:
+      app: web-app                 # debe coincidir con las labels del template
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+        - name: web-app
+          image: registry.k8s.io/hpa-example   # app web PHP/Apache pensada para probar HPA
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
